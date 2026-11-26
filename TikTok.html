@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control Hub - Thành Đạt</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263348;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #fe2c55;
+      --secondary: #25f4ee;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: #334155;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+
+    /* Logo Thương hiệu */
+    .brand-logo-img {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, var(--gold), var(--primary));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #000;
+      border: 3px solid var(--secondary);
+      box-shadow: 0 0 15px var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Màn hình Login */
+    #login-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #0b1120; z-index: 9999; display: flex; justify-content: center; align-items: center; padding: 20px;
+    }
+    .login-box {
+      background: var(--card); padding: 32px; border-radius: 20px; border: 3px solid var(--gold);
+      width: 100%; max-width: 400px; text-align: center; box-shadow: 0 0 40px rgba(251, 191, 36, 0.4);
+    }
+    .login-logo {
+      margin: 0 auto 16px;
+    }
+    .login-box h2 { margin-bottom: 8px; font-size: 28px; color: var(--gold); text-shadow: 0 0 15px rgba(251, 191, 36, 0.8); }
+    .login-box p { color: var(--muted); margin-bottom: 24px; font-size: 14px; }
+    .pin-input {
+      font-size: 36px; letter-spacing: 16px; text-align: center; padding: 12px;
+      width: 100%; border-radius: 12px; border: 2px solid var(--gold);
+      background: #0f172a; color: var(--secondary); margin-bottom: 20px; font-weight: bold;
+    }
+    .pin-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 15px var(--primary); }
+    .btn-login { width: 100%; padding: 16px; background: linear-gradient(90deg, var(--gold), var(--primary)); color: #fff; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; box-shadow: 0 6px 20px rgba(251, 191, 36, 0.4); }
+    .btn-login:hover { opacity: 0.9; transform: translateY(-2px); }
+
+    /* Giao diện chính */
+    header {
+      background: #0b1120; padding: 20px 24px; border-bottom: 3px solid var(--gold);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    .logo-area { display: flex; align-items: center; gap: 15px; }
+    .logo-text h1 { font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #fff, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .admin-tag { background: linear-gradient(90deg, var(--gold), #d97706); color: #000; font-size: 13px; font-weight: 900; padding: 6px 14px; border-radius: 20px; text-transform: uppercase; box-shadow: 0 0 15px rgba(251, 191, 36, 0.8); display: inline-block; }
+    .bank-banner {
+      background: linear-gradient(135deg, rgba(0, 136, 75, 0.4), rgba(37, 244, 238, 0.2)); border: 2px solid var(--gold);
+      padding: 10px 20px; border-radius: 14px; font-size: 16px; font-weight: bold; color: #fff;
+      display: flex; align-items: center; gap: 10px; box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    }
+    .bank-banner span { color: var(--gold); font-size: 18px; font-family: monospace; text-shadow: 0 0 8px var(--gold); }
+    .nav-tabs { display: flex; gap: 12px; flex-wrap: wrap; }
+    .tab-btn {
+      background: var(--card); color: var(--muted); border: 2px solid var(--border);
+      padding: 12px 24px; border-radius: 12px; cursor: pointer; font-weight: 700; transition: 0.3s; font-size: 15px;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 0 20px var(--primary); }
+    main { padding: 28px; max-width: 1400px; width: 100%; margin: 0 auto; flex: 1; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; margin-bottom: 32px; }
+    .stat-card { background: var(--card); padding: 28px; border-radius: 20px; border: 1px solid var(--border); transition: 0.3s; position: relative; overflow: hidden; }
+    .stat-card:hover { border-color: var(--gold); transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.5); }
+    .stat-card h4 { color: var(--muted); font-size: 15px; margin-bottom: 12px; text-transform: uppercase; font-weight: 700; }
+    .stat-card .num { font-size: 38px; font-weight: 900; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    @media (max-width: 992px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); padding: 28px; border-radius: 22px; border: 1px solid var(--border); margin-bottom: 28px; box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+    .panel h3 { margin-bottom: 24px; font-size: 22px; border-bottom: 2px solid var(--border); padding-bottom: 16px; color: var(--secondary); display: flex; align-items: center; gap: 12px; font-weight: 800; }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; font-size: 15px; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 14px 18px; border-radius: 12px; border: 2px solid var(--border); background: #0f172a; color: var(--text); font-size: 16px; transition: 0.3s; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 15px rgba(251, 191, 36, 0.3); }
+    .btn { padding: 14px 24px; border-radius: 12px; border: none; cursor: pointer; font-weight: 800; font-size: 16px; transition: 0.3s; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 20px rgba(254, 44, 85, 0.4); }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(254, 44, 85, 0.6); }
+    .btn-secondary { background: var(--gold); color: #000; box-shadow: 0 6px 20px rgba(251, 191, 36, 0.4); }
+    .btn-secondary:hover { opacity: 0.9; transform: translateY(-3px); box-shadow: 0 10px 25px rgba(251, 191, 36, 0.6); }
+    .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--card-hover); border-color: var(--secondary); }
+    .btn-sm { padding: 8px 16px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 16px; }
+    th, td { padding: 18px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 800; font-size: 14px; text-transform: uppercase; background: #0f172a; }
+    tr:hover { background: var(--card-hover); }
+    .badge { padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 800; display: inline-block; }
+    .bg-success { background: rgba(16, 185, 129, 0.2); color: var(--success); border: 2px solid var(--success); }
+    .bg-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 2px solid var(--warning); }
+    .bg-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 2px solid var(--danger); }
+    .bg-info { background: rgba(37, 244, 238, 0.15); color: var(--secondary); border: 2px solid var(--secondary); }
+    .checklist-item { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px dashed var(--border); font-size: 16px; font-weight: 500; }
+    .checklist-item input { width: 24px; height: 24px; accent-color: var(--primary); cursor: pointer; }
+    .keyword-alert { margin-top: 20px; padding: 20px; border-radius: 16px; background: #0f172a; border: 2px solid var(--danger); }
+    .highlight-bad { background: rgba(239, 68, 68, 0.5); color: #ff8888; padding: 4px 8px; border-radius: 8px; font-weight: bold; border: 1px solid var(--danger); }
+    .toolbar { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+
+<!-- MÀN HÌNH ĐĂNG NHẬP ADMIN -->
+<div id="login-overlay">
+  <div class="login-box">
+    <div class="brand-logo-img login-logo">TD</div>
+    <h2>Admin Control Hub</h2>
+    <p>Chào mừng Admin <strong>Thành Đạt</strong> trở lại</p>
+    <input type="password" id="admin-pin" class="pin-input" placeholder="••••" maxlength="4" autofocus />
+    <button class="btn-login" onclick="checkLogin()">ĐĂNG NHẬП HỆ THỐNG</button>
+    <p style="margin-top: 15px; font-size: 14px; color: var(--muted);">Mã PIN mặc định: <strong>1234</strong></p>
+  </div>
+</div>
+
+<header>
+  <div class="logo-area">
+    <div class="brand-logo-img">TD</div>
+    <div class="logo-text">
+      <h1>TikTok Control Hub</h1>
+      <span class="admin-tag">Admin: Thành Đạt</span>
+    </div>
+  </div>
+  
+  <div class="bank-banner">
+    <span>💳 VIETCOMBANK:</span> 9814389378
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('crm', this)">1. Quản lý Khách & Ca Kháng</button>
+    <button class="tab-btn" onclick="switchTab('appeal', this)">2. Tạo Đơn Kháng & Checklist</button>
+    <button class="tab-btn" onclick="switchTab('scanner', this)">3. Quét Từ Khóa Vi Phạm</button>
+    <button class="tab-btn" onclick="switchTab('backup', this)">4. Sao Lưu Dữ Liệu</button>
+  </div>
+</header>
+
+<main>
+  <!-- THỐNG KÊ KPI -->
+  <div class="stats-grid">
+    <div class="stat-card" style="border-left: 6px solid var(--border);">
+      <h4>Tổng số khách hàng</h4>
+      <div class="num" id="stat-total">0</div>
+    </div>
+    <div class="stat-card" style="border-left: 6px solid var(--warning);">
+      <h4>Đang xử lý kháng cáo</h4>
+      <div class="num" style="color: var(--warning);" id="stat-pending">0</div>
+    </div>
+    <div class="stat-card" style="border-left: 6px solid var(--success);">
+      <h4>Kháng thành công / An toàn</h4>
+      <div class="num" style="color: var(--success);" id="stat-success">0</div>
+    </div>
+    <div class="stat-card" style="border-left: 6px solid var(--gold);">
+      <h4>Doanh thu đã thu (VNĐ)</h4>
+      <div class="num" style="color: var(--gold);" id="stat-revenue">0 đ</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: QUẢN LÝ KHÁCH HÀNG -->
+  <div id="tab-crm" class="section active">
+    <div class="panel">
+      <h3>➕ Thêm / Cập nhật Hồ sơ Khách hàng</h3>
+      <form id="client-form" onsubmit="saveClient(event)">
+        <input type="hidden" id="edit-index" value="-1" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Tên khách hàng *</label>
+            <input type="text" id="c-name" placeholder="VD: Nguyễn Văn A" required />
+          </div>
+          <div class="form-group">
+            <label>ID Kênh TikTok *</label>
+            <input type="text" id="c-tiktok" placeholder="VD: @shopthoitrang99" required />
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại / Zalo</label>
+            <input type="text" id="c-phone" placeholder="VD: 0909123456" />
+          </div>
+          <div class="form-group">
+            <label>Loại vi phạm / Lịch sử gậy</label>
+            <input type="text" id="c-violation" placeholder="VD: Cấm Live 7 ngày - Lỗi điều hướng" />
+          </div>
+          <div class="form-group">
+            <label>Trạng thái xử lý (Ticket)</label>
+            <select id="c-status">
+              <option value="Đang khóa / Chờ kháng">Đang khóa / Chờ kháng</option>
+              <option value="Đã gửi đơn kháng">Đã gửi đơn kháng</option>
+              <option value="Kháng thành công">Kháng thành công</option>
+              <option value="Kênh an toàn">Kênh an toàn</option>
+              <option value="Từ chối / Khóa vĩnh viễn">Từ chối / Khóa vĩnh viễn</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phí dịch vụ (VNĐ) & Thanh toán</label>
+            <div style="display: flex; gap: 12px;">
+              <input type="number" id="c-fee" placeholder="VD: 500000" value="0" />
+              <select id="c-paid" style="width: 200px;">
+                <option value="Chưa thu">Chưa thu</option>
+                <option value="Đã thu">Đã thu</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Ghi chú chi tiết & Lịch sử vi phạm trước đó</label>
+          <input type="text" id="c-note" placeholder="VD: Đã dính 1 gậy bản quyền nhạc tuần trước, cần nhắc khách tắt nhạc nền..." />
+        </div>
+        <button type="submit" class="btn btn-primary" id="submit-btn">+ Lưu Khách Hàng</button>
+        <button type="button" class="btn btn-outline" onclick="resetForm()">Làm mới</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="toolbar">
+        <h3 style="border:none; margin:0; padding:0;">📋 Danh sách Khách hàng & Tiến độ</h3>
+        <div style="display:flex; gap:16px; flex-wrap:wrap;">
+          <input type="text" id="search-input" placeholder="Tìm tên hoặc ID TikTok..." onkeyup="renderTable()" style="width: 280px;" />
+          <select id="filter-status" onchange="renderTable()" style="width: 220px;">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="Đang khóa / Chờ kháng">Đang khóa / Chờ kháng</option>
+            <option value="Đã gửi đơn kháng">Đã gửi đơn kháng</option>
+            <option value="Kháng thành công">Kháng thành công</option>
+            <option value="Kênh an toàn">Kênh an toàn</option>
+            <option value="Từ chối / Khóa vĩnh viễn">Từ chối / Khóa vĩnh viễn</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Khách hàng</th>
+              <th>ID TikTok</th>
+              <th>Vi phạm & Ghi chú</th>
+              <th>Tiến độ</th>
+              <th>Chi phí</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="client-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: TẠO ĐƠN KHÁNG NGHỊ -->
+  <div id="tab-appeal" class="section">
+    <div class="grid-2">
+      <div class="panel">
+        <h3>⚡ Trình Tạo Đơn Kháng Nghị Tự Động</h3>
+        <div class="form-group">
+          <label>Chọn khách hàng có sẵn</label>
+          <select id="appeal-client-select" onchange="fillAppealFromClient()">
+            <option value="">-- Chọn khách hàng --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ID Tài khoản TikTok</label>
+          <input type="text" id="a-tiktok" placeholder="@username" />
+        </div>
+        <div class="form-group">
+          <label>Loại vi phạm gặp phải</label>
+          <select id="a-type" onchange="generateAppeal()">
+            <option value="redirect">Điều hướng nền tảng ngoài (nhắc Zalo, SĐT, link ngoài)</option>
+            <option value="copyright">Bản quyền âm thanh / Hình ảnh / Thương hiệu</option>
+            <option value="fake">Nghi ngờ hàng giả / Hàng nhái / Thiếu giấy tờ</option>
+            <option value="minor">Trẻ vị thành niên xuất hiện trên Livestream</option>
+            <option value="other">Lỗi hệ thống quét nhầm / Vi phạm tiêu chuẩn cộng đồng chung</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ngôn ngữ xuất đơn</label>
+          <select id="a-lang" onchange="generateAppeal()">
+            <option value="vi">Tiếng Việt (Gửi hỗ trợ Việt Nam)</option>
+            <option value="en">Tiếng Anh (Gửi đội ngũ xét duyệt Quốc tế)</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="generateAppeal()">Tạo nội dung kháng nghị</button>
+        <button class="btn btn-secondary" onclick="copyAppeal()">Sao chép đơn</button>
+      </div>
+
+      <div class="panel">
+        <h3>📑 Checklist Bằng Chứng Cần Chuẩn Bị</h3>
+        <div id="checklist-box"></div>
+        <div class="form-group" style="margin-top: 24px;">
+          <label>Nội dung đơn kháng nghị hoàn chỉnh:</label>
+          <textarea id="appeal-output" rows="14"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: QUÉT TỪ KHÓA -->
+  <div id="tab-scanner" class="section">
+    <div class="panel">
+      <h3>🔍 Bộ Lọc Quét Từ Khóa Dễ Dính Vi Phạm</h3>
+      <p style="color: var(--muted); font-size: 15px; margin-bottom: 20px;">
+        Dán kịch bản livestream hoặc mô tả sản phẩm để kiểm tra các từ cấm điều hướng, cam kết quá mức.
+      </p>
+      <div class="form-group">
+        <textarea id="script-input" rows="10" placeholder="VD: Hôm nay shop xả kho giá rẻ nhất thị trường cam kết khỏi bệnh 100%..."></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="scanKeywords()">Kiểm tra vi phạm ngay</button>
+      <div id="scan-result" class="keyword-alert" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SAO LƯU DỮ LIỆU -->
+  <div id="tab-backup" class="section">
+    <div class="panel">
+      <h3>💾 Sao Lưu & Khôi Phục Dữ Liệu Khách Hàng</h3>
+      <p style="color: var(--muted); font-size: 16px; margin-bottom: 24px;">
+        Xuất file dữ liệu để lưu trữ an toàn hoặc chuyển sang thiết bị khác.
+      </p>
+      <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+        <button class="btn btn-secondary" onclick="exportData()">Tải xuống file Sao lưu (.JSON)</button>
+        <label class="btn btn-outline" style="margin:0; cursor:pointer; padding: 16px 28px;">
+          Khôi phục từ file (.JSON)
+          <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)" />
+        </label>
+        <button class="btn btn-outline" style="border-color: var(--danger); color: var(--danger);" onclick="clearAllData()">Xóa toàn bộ dữ liệu</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const ADMIN_PIN = "1234";
+
+  function checkLogin() {
+    const inputPin = document.getElementById('admin-pin').value;
+    if (inputPin === ADMIN_PIN) {
+      document.getElementById('login-overlay').style.display = 'none';
+    } else {
+      alert('Mã PIN không đúng! Vui lòng thử lại (Mặc định: 1234)');
+      document.getElementById('admin-pin').value = '';
+    }
+  }
+
+  let clients = JSON.parse(localStorage.getItem('tiktok_agency_clients') || '[]');
+
+  function saveToStorage() {
+    localStorage.setItem('tiktok_agency_clients', JSON.stringify(clients));
+    renderTable();
+    updateStats();
+    updateClientDropdown();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'appeal') {
+      updateClientDropdown();
+      generateAppeal();
+    }
+  }
+
+  function saveClient(e) {
+    e.preventDefault();
+    const idx = parseInt(document.getElementById('edit-index').value);
+    const clientObj = {
+      name: document.getElementById('c-name').value.trim(),
+      tiktok: document.getElementById('c-tiktok').value.trim(),
+      phone: document.getElementById('c-phone').value.trim(),
+      violation: document.getElementById('c-violation').value.trim(),
+      status: document.getElementById('c-status').value,
+      fee: parseInt(document.getElementById('c-fee').value || 0),
+      paid: document.getElementById('c-paid').value,
+      note: document.getElementById('c-note').value.trim(),
+      updatedAt: new Date().toLocaleDateString('vi-VN')
+    };
+
+    if (idx >= 0) {
+      clients[idx] = clientObj;
+    } else {
+      clients.unshift(clientObj);
+    }
+    resetForm();
+    saveToStorage();
+  }
+
+  function editClient(index) {
+    const c = clients[index];
+    document.getElementById('edit-index').value = index;
+    document.getElementById('c-name').value = c.name;
+    document.getElementById('c-tiktok').value = c.tiktok;
+    document.getElementById('c-phone').value = c.phone;
+    document.getElementById('c-violation').value = c.violation;
+    document.getElementById('c-status').value = c.status;
+    document.getElementById('c-fee').value = c.fee;
+    document.getElementById('c-paid').value = c.paid;
+    document.getElementById('c-note').value = c.note;
+    document.getElementById('submit-btn').innerText = 'Cập nhật Khách Hàng';
+    switchTab('crm', document.querySelector('.tab-btn.active'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function deleteClient(index) {
+    if (confirm('Bạn có chắc muốn xóa hồ sơ khách hàng này?')) {
+      clients.splice(index, 1);
+      saveToStorage();
+    }
+  }
+
+  function resetForm() {
+    document.getElementById('client-form').reset();
+    document.getElementById('edit-index').value = -1;
+    document.getElementById('submit-btn').innerText = '+ Lưu Khách Hàng';
+  }
+
+  function getBadgeClass(status) {
+    if (status === 'Kháng thành công' || status === 'Kênh an toàn') return 'bg-success';
+    if (status === 'Đã gửi đơn kháng') return 'bg-info';
+    if (status === 'Đang khóa / Chờ kháng') return 'bg-warning';
+    return 'bg-danger';
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('client-table-body');
+    const keyword = document.getElementById('search-input').value.toLowerCase();
+    const filterStatus = document.getElementById('filter-status').value;
+    tbody.innerHTML = '';
+
+    clients.forEach((c, index) => {
+      const matchText = c.name.toLowerCase().includes(keyword) || c.tiktok.toLowerCase().includes(keyword);
+      const matchStatus = filterStatus === 'ALL' || c.status === filterStatus;
+      if (!matchText || !matchStatus) return;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><strong>${c.name}</strong><br><small style="color:var(--muted)">${c.phone || 'Chưa có SĐT'}</small></td>
+        <td style="color:var(--secondary); font-weight:800;">${c.tiktok}</td>
+        <td>
+          <div>${c.violation || 'Không có vi phạm'}</div>
+          <small style="color:var(--muted)">${c.note || ''}</small>
+        </td>
+        <td><span class="badge ${getBadgeClass(c.status)}">${c.status}</span><br><small style="color:var(--muted)">${c.updatedAt}</small></td>
+        <td>
+          <div style="font-weight:800; font-family:monospace; font-size: 17px;">${c.fee.toLocaleString('vi-VN')} đ</div>
+          <small style="color:${c.paid === 'Đã thu' ? 'var(--success)' : 'var(--warning)'}; font-weight:800;">${c.paid}</small>
+        </td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="editClient(${index})">Sửa</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--danger)" onclick="deleteClient(${index})">Xóa</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateStats() {
+    document.getElementById('stat-total').innerText = clients.length;
+    const pending = clients.filter(c => c.status === 'Đang khóa / Chờ kháng' || c.status === 'Đã gửi đơn kháng').length;
+    const success = clients.filter(c => c.status === 'Kháng thành công' || c.status === 'Kênh an toàn').length;
+    const revenue = clients.filter(c => c.paid === 'Đã thu').reduce((sum, c) => sum + (c.fee || 0), 0);
+
+    document.getElementById('stat-pending').innerText = pending;
+    document.getElementById('stat-success').innerText = success;
+    document.getElementById('stat-revenue').innerText = revenue.toLocaleString('vi-VN') + ' đ';
+  }
+
+  function updateClientDropdown() {
+    const sel = document.getElementById('appeal-client-select');
+    sel.innerHTML = '<option value="">-- Chọn khách hàng --</option>';
+    clients.forEach((c, idx) => {
+      sel.innerHTML += `<option value="${idx}">${c.name} (${c.tiktok})</option>`;
+    });
+  }
+
+  function fillAppealFromClient() {
+    const idx = document.getElementById('appeal-client-select').value;
+    if (idx !== '') {
+      document.getElementById('a-tiktok').value = clients[idx].tiktok;
+      generateAppeal();
+    }
+  }
+
+  const checklists = {
+    redirect: [
+      'Ảnh chụp màn hình phiên Live chứng minh không gắn link ngoài màn hình',
+      'Xác nhận đã gỡ toàn bộ thông tin liên hệ cá nhân khỏi Tiểu sử (Bio)',
+      'Cam kết chỉ chốt đơn qua giỏ hàng TikTok Shop chính thức'
+    ],
+    copyright: [
+      'Giấy chứng nhận đăng ký nhãn hiệu hoặc thư ủy quyền phân phối',
+      'Video gốc tự quay chứng minh quyền sở hữu nội dung',
+      'Xác nhận sử dụng âm thanh từ Thư viện âm thanh thương mại TikTok'
+    ],
+    fake: [
+      'Hóa đơn VAT / Chứng từ nhập hàng chính ngạch (còn hiệu lực)',
+      'Ảnh chụp tem phụ tiếng Việt và bao bì thực tế của sản phẩm',
+      'Giấy công bố chất lượng sản phẩm / Giấy phép kinh doanh'
+    ],
+    minor: [
+      'CCCD / Hộ chiếu của người xuất hiện chính trên phiên Livestream',
+      'Ảnh chụp xác nhận người xuất hiện đã đủ 18 tuổi trở lên',
+      'Cam kết không để trẻ em xuất hiện một mình trong khung hình'
+    ],
+    other: [
+      'Ảnh chụp màn hình thông báo vi phạm kèm mã ID phiên Live',
+      'Video ghi lại diễn biến trước thời điểm bị ngắt kết nối',
+      'Lịch sử hoạt động tuân thủ tốt của tài khoản trước đó'
+    ]
+  };
+
+  function generateAppeal() {
+    const id = document.getElementById('a-tiktok').value.trim() || '[ID_KÊNH_TIKTOK]';
+    const type = document.getElementById('a-type').value;
+    const lang = document.getElementById('a-lang').value;
+
+    const box = document.getElementById('checklist-box');
+    box.innerHTML = checklists[type].map(item => `
+      <div class="checklist-item">
+        <input type="checkbox" /> <span>${item}</span>
+      </div>
+    `).join('');
+
+    const reasonsVi = {
+      redirect: 'Trong phiên phát trực tiếp vừa qua, tôi hoàn toàn không có hành vi cố ý điều hướng người xem ra ngoài nền tảng TikTok. Mọi giao dịch đều được thực hiện minh bạch qua hệ thống của TikTok.',
+      copyright: 'Toàn bộ hình ảnh, âm thanh và sản phẩm xuất hiện trong nội dung của chúng tôi đều thuộc quyền sở hữu hợp pháp hoặc đã được cấp phép sử dụng đầy đủ.',
+      fake: 'Sản phẩm của chúng tôi là hàng chính hãng, có đầy đủ hóa đơn chứng từ nguồn gốc xuất xứ rõ ràng và tuân thủ quy định thương mại điện tử.',
+      minor: 'Người trực tiếp điều hành và xuất hiện chính trong phiên livestream đã đủ 18 tuổi trở lên. Chúng tôi đính kèm giấy tờ tùy thân để xác minh độ tuổi hợp lệ.',
+      other: 'Chúng tôi luôn tuân thủ nghiêm ngặt Tiêu chuẩn Cộng đồng của TikTok. Có thể hệ thống quét tự động đã nhận diện nhầm nội dung lành mạnh của chúng tôi.'
+    };
+
+    const reasonsEn = {
+      redirect: 'During our recent livestream, we had no intention of redirecting traffic outside of TikTok. All customer interactions and orders strictly follow TikTok guidelines.',
+      copyright: 'All audio, visuals, and brand elements featured in our content are either original or properly authorized for commercial use.',
+      fake: 'Our products are 100% authentic with valid invoices and legal distribution documents attached for verification.',
+      minor: 'The host appearing in the livestream is over 18 years old. We have attached valid government-issued ID for age verification.',
+      other: 'We strictly adhere to TikTok Community Guidelines. We believe this violation was triggered by an automated system false positive.'
+    };
+
+    if (lang === 'vi') {
+      document.getElementById('appeal-output').value =
+`Kính gửi Đội ngũ Hỗ trợ và Xét duyệt TikTok,
+
+Tôi là chủ sở hữu tài khoản TikTok: ${id}.
+Tôi viết đơn này để khiếu nại về quyết định cảnh báo/hạn chế tính năng đối với tài khoản của tôi.
+
+Lý do kháng nghị:
+${reasonsVi[type]}
+
+Tôi đã rà soát kỹ toàn bộ nội dung và đính kèm các bằng chứng xác thực liên quan. Kính mong đội ngũ TikTok xem xét lại trường hợp này và khôi phục quyền hoạt động bình thường cho tài khoản ${id}.
+
+Xin chân thành cảm ơn!`;
+    } else {
+      document.getElementById('appeal-output').value =
+`Dear TikTok Support and Review Team,
+
+I am the owner of the TikTok account: ${id}.
+I am submitting this appeal regarding the recent restriction/violation notice applied to my account.
+
+Reason for Appeal:
+${reasonsEn[type]}
+
+I have carefully reviewed our content and attached the relevant supporting documents. Please review this case manually and restore full access to my account (${id}).
+
+Thank you for your time and support!`;
+    }
+  }
+
+  function copyAppeal() {
+    const out = document.getElementById('appeal-output');
+    out.select();
+    document.execCommand('copy');
+    alert('Đã sao chép nội dung đơn kháng nghị!');
+  }
+
+  function scanKeywords() {
+    const text = document.getElementById('script-input').value;
+    const resBox = document.getElementById('scan-result');
+    if (!text.trim()) {
+      alert('Vui lòng nhập nội dung cần kiểm tra!');
+      return;
+    }
+
+    const badWords = [
+      'zalo', 'facebook', 'fb', 'số điện thoại', 'sđt', 'inbox riêng', 'chốt đơn ngoài',
+      'cam kết 100%', 'khỏi bệnh', 'trị dứt điểm', 'rẻ nhất', 'tốt nhất', 'số 1',
+      'giảm cân cấp tốc', 'trắng da siêu tốc', 'fake', 'rep 1:1', 'super fake', 'cờ bạc', 'cá độ'
+    ];
+
+    let found = [];
+    let highlighted = text;
+
+    badWords.forEach(word => {
+      const regex = new RegExp(`(${word})`, 'gi');
+      if (regex.test(text)) {
+        found.push(word);
+        highlighted = highlighted.replace(regex, '<span class="highlight-bad">$1</span>');
+      }
+    });
+
+    resBox.style.display = 'block';
+    if (found.length > 0) {
+      resBox.innerHTML = `
+        <div style="color: var(--danger); font-weight: bold; margin-bottom: 12px; font-size: 16px;">
+          ⚠️ Phát hiện ${found.length} từ khóa dễ dính vi phạm: ${found.join(', ')}
+        </div>
+        <div style="line-height: 1.8; font-size: 15px;">${highlighted}</div>
+      `;
+    } else {
+      resBox.innerHTML = `<div style="color: var(--success); font-weight: bold; font-size: 16px;">✅ Nội dung an toàn! Không phát hiện từ khóa vi phạm phổ biến.</div>`;
+    }
+  }
+
+  function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(clients, null, 2));
+    const a = document.createElement('a');
+    a.href = dataStr;
+    a.download = `tiktok-clients-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported)) {
+          clients = imported;
+          saveToStorage();
+          alert('Khôi phục dữ liệu thành công!');
+        } else {
+          alert('File không đủ định dạng!');
+        }
+      } catch (err) {
+        alert('Lỗi đọc file!');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function clearAllData() {
+    if (confirm('CẢNH BÁO: Toàn bộ danh sách khách hàng sẽ bị xóa vĩnh viễn. Bạn chắc chắn chứ?')) {
+      clients = [];
+      saveToStorage();
+    }
+  }
+
+  // Khởi chạy ban đầu
+  renderTable();
+  updateStats();
+  generateAppeal();
+</script>
+</body>
+</html>
